@@ -2,7 +2,7 @@
 
 A personal finance tracker. Log income, expenses and refunds, see a monthly summary, and see where your money goes by category.
 
-Built as a full-stack project with a focus on backend engineering, security and production readiness.
+A learning project for backend engineering: how data moves through a web app, data pipelines, CI/CD and security.
 
 ![The Overview page in dark mode, showing October's earned, spent and left-over totals, a daily income and spending chart, recent transactions, and spending and income by category](docs/overview.png)
 
@@ -41,7 +41,7 @@ LedgerLines lets a user:
 - Pick any month and see its total earned, total spent and net
 - See that month's daily or weekly income and spending, and where the money went by category
 
-The backend is **FastAPI** with **PostgreSQL**. The frontend is **React + Tailwind**, built with Vite. It is a solo project by a first-year B.Tech CSE student focused on backend development and cybersecurity.
+The backend is **FastAPI** with **PostgreSQL**. The frontend is **React + Tailwind**, built with Vite. It is a solo learning project by a B.Tech CSE student focused on backend development and cybersecurity.
 
 ---
 
@@ -62,7 +62,7 @@ The backend is **FastAPI** with **PostgreSQL**. The frontend is **React + Tailwi
 
 ### Planned
 
-See [ROADMAP.md](ROADMAP.md). Next up: deployment (Phase 2). Refund linking, date filters on category analytics and a multi-month trend are deferred to "Later".
+See [ROADMAP.md](ROADMAP.md). Next up: deployment and CI/CD (Phase 2), then data pipelines (Phase 3): bank statement CSV import and scheduled jobs. Refund linking and a multi-month trend are deferred to "Later".
 
 ---
 
@@ -109,7 +109,7 @@ LedgerLines/
 │   │   │   ├── auth.py              # signup, login, me, refresh, logout
 │   │   │   ├── transaction.py       # Transaction CRUD + monthly summary
 │   │   │   ├── category.py          # List, create, delete categories
-│   │   │   └── analytics.py         # Spending and income by category
+│   │   │   └── analytics.py         # Category totals and the trend
 │   │   ├── auth/security.py         # Password hashing, JWTs, current user, refresh token checks
 │   │   ├── core/
 │   │   │   ├── config.py            # Settings from env / .env, production checks
@@ -424,11 +424,11 @@ pytest
 
 ## Deployment
 
-Not deployed yet. This is Phase 2 in [ROADMAP.md](ROADMAP.md):
+Not deployed yet. Phase 2 in [ROADMAP.md](ROADMAP.md) deploys it to learn how a request travels through real hosting and how a CI/CD pipeline ships code:
 
 - Frontend on Vercel, backend on Render, database on Supabase
 - The frontend reaches the API through a Vercel rewrite of `/api/*`, so the refresh cookie stays first-party (`*.vercel.app` and `*.onrender.com` are different sites, and a `SameSite=Lax` cookie wouldn't cross between them)
-- Before going live: real client IPs for rate limiting behind the proxy, the Vercel rewrite, secrets in each platform's settings, monitoring and a load test
+- Before going live: real client IPs for rate limiting behind the proxy, the Vercel rewrite, secrets in each platform's settings, basic monitoring, and deploys that run only after CI passes
 
 ---
 
@@ -436,11 +436,12 @@ Not deployed yet. This is Phase 2 in [ROADMAP.md](ROADMAP.md):
 
 Full list with checkboxes in [ROADMAP.md](ROADMAP.md).
 
-0. **Security and stability:** done.
+0. **Security and stability:** done
 1. **Category analytics and graphs:** done
-2. **Production deployment** (Render + Supabase + Vercel)
-3. **Expense splitting**
-4. **AI analysis** (stretch, deferred)
+2. **Deployment and CI/CD** (Render + Supabase + Vercel)
+3. **Data pipelines** (bank statement CSV import, scheduled jobs)
+4. **Expense splitting**
+5. **AI analysis** (stretch, deferred)
 
 ---
 

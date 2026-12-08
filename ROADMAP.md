@@ -1,6 +1,8 @@
 # Roadmap
 
-Last updated: 2026-11-03
+Last updated: 2026-12-07
+
+LedgerLines is a learning project for backend engineering, data flow, data pipelines, CI/CD and security.
 
 Deployment comes before splitting because a live, tested app is a stronger portfolio piece than a bigger unfinished one. Phase 1 closes before Phase 2 starts.
 
@@ -32,7 +34,7 @@ Deployment comes before splitting because a live, tested app is a stronger portf
 - [x] Make the 2020-01-01 transaction date floor an IST midnight (was UTC, so 00:00 to 05:30 IST on Jan 1, 2020 was rejected)
 - [x] Summary card month label from the backend instead of the browser's timezone
 
-## Phase 2: Production deployment (Render + Supabase + Vercel)
+## Phase 2: Deployment and CI/CD (Render + Supabase + Vercel)
 
 - [x] Pin Python 3.14: `py -3.14 -m venv venv` in the README setup and a `.python-version` file at the repo root, which Render reads (3.15 is the `py` launcher default on the dev machine, and the project is untested on it). CI should read the same file when it's added
 - [x] Add `email-validator` to `requirements.txt` (needed by `EmailStr`; a fresh install crashes on import without it)
@@ -43,30 +45,49 @@ Deployment comes before splitting because a live, tested app is a stronger portf
 - [ ] Rate limiter that sees the real client IP behind the proxy (currently `get_remote_address`)
 - [x] Per-environment settings: `ENVIRONMENT` is `development`, `test` or `production` (a typo fails at startup), and production refuses short or shared secrets and wildcard or non-https CORS origins
 - [x] CI (GitHub Actions: backend pytest against a Postgres service, frontend lint and build)
+- [ ] CD: deploy to Render and Vercel only after CI passes on master
 - [x] `.env.example`
 - [ ] Secrets in each platform's env settings
 - [ ] Monitoring
-- [ ] Load test
-- [ ] Redis for the rate limiter when running more than one instance (currently in-memory)
 - [x] Access token revocation (done in Phase 0)
-- [ ] Scheduled cleanup of expired refresh_tokens rows for all users (same delete without the user filter)
 - Deploy note: migration `b81f3d2c9a47` deletes every stored refresh token, so every user is logged out once when it runs. Run it at a quiet time, not mid-session.
 
 ## Later
 
 Deferred because nothing calls them yet. Pick them up when a real need appears.
 
+- [ ] Load test (matters once there is real traffic)
+- [ ] Redis for the rate limiter when running more than one instance (currently in-memory)
 - [ ] Multi-month trend (month buckets over a range, with a bucket-count cap)
 - [x] Date filters on the category analytics endpoints: `year` + `month` on both, and on `/transactions/summary`, for the month picker in the new design. No parameters keeps the category endpoints all-time
 - [ ] Link refunds to their purchase (`refund_of_id`): catches refunds larger than the purchase, and refunds recorded under a different category. Would change `test_refund_without_any_purchase_is_accepted`
 
-## Phase 3: Expense splitting
+## Phase 3: Data pipelines
+
+Extract, transform, load: take data in, check and clean it, then save it. Every input file is untrusted.
+
+Bank statement CSV import:
+
+- [ ] Upload a CSV statement, with a size limit and a row limit
+- [ ] Parse each row and check it with the same rules as manual entry (amount, date range, type); bad rows are rejected with a reason
+- [ ] Assign a category to each row
+- [ ] Save the good rows in one database transaction
+- [ ] Importing the same file twice doesn't create duplicates
+- [ ] Import report: rows read, saved, skipped and rejected
+- [ ] Descriptions starting with `=`, `+`, `-` or `@` are made safe (CSV injection)
+
+Scheduled jobs:
+
+- [ ] Scheduled cleanup of expired refresh_tokens rows for all users (same delete without the user filter)
+- [ ] Monthly totals saved to their own table, checked against the live summary query
+
+## Phase 4: Expense splitting
 
 - [ ] Models: `Friend`, `Split`, `SplitParticipant`
 - [ ] Email as the friend identifier
 - [ ] Settlement and net balances
 - [ ] Multiple accounts, which unblocks the "amount cannot exceed balance" rule
 
-## Phase 4: AI analysis
+## Phase 5: AI analysis
 
 - [ ] Stretch goal, deferred
